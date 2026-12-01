@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AJAK MAIN Voting</title>
+<meta name="description" content="Fitur Voting AJAK MAIN: suara didapat dari pembelian ballot atau produk di marketplace Ajak Main.">
+<meta name="theme-color" content="#E4002B">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: profesional, hangat, percaya diri — gaya korporat telko untuk anak kampus
+IDEA: halaman kampanye Telkomsel — bidang merah pekat dengan "kelopak" gradasi magenta→oranye→kuning
+PICTURE: bentuk lengkung organik besar di hero & sampul event, bukan ilustrasi/emoji
+COLOUR & TYPE: merah #E4002B dominan, wine #8A0B3C pendukung, gradasi hangat sebagai aksen; Poppins
+LAYOUT: header putih bersih, hero penuh lebar, kartu putih ber-garis tipis, angka besar rata kanan
+*/
+:root{
+  --p:#E4002B; --p2:#C8102E; --wine:#8A0B3C; --pink:#FF0A54; --orange:#FF6A13; --yellow:#FFB81C;
+  --p3:#FFF0F2; --ink:#16161D; --mut:#6B6B78; --line:#ECECF1; --bg:#F7F7F9; --ok:#0F9D58; --bad:#D92D20;
+  --warm:linear-gradient(165deg,#FF0A54 0%,#FF2D45 35%,#FF6A13 72%,#FFB81C 100%);
+  --deep:linear-gradient(135deg,#8A0B3C 0%,#C8102E 45%,#E4002B 100%);
+  --r:14px; --sh:0 10px 30px rgba(138,11,60,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth}
+body{font-family:"Poppins","Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.ico{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+.ico-lg{width:26px;height:26px}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.2px;color:var(--ink);white-space:nowrap}
+.logo i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px 11px 11px 3px;background:var(--warm);color:#fff;font-style:normal;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(228,0,43,.3)}
+.logo small{display:block;font-size:10.5px;font-weight:600;color:var(--p);letter-spacing:.3px;margin-top:-2px}
+.links{display:flex;gap:2px;margin-left:10px}
+.links a{padding:8px 12px;border-radius:9px;font-size:14px;font-weight:500;color:#4a4a55;position:relative}
+.links a:hover{color:var(--p);background:var(--p3)}
+.links a.on{color:var(--p);font-weight:600}
+.links a.on:after{content:"";position:absolute;left:12px;right:12px;bottom:-12px;height:3px;border-radius:3px 3px 0 0;background:var(--p)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:#F3F3F6;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.pill:hover{background:var(--p3);color:var(--p)}
+.pill b{color:var(--p)}
+#hdrUser{background:var(--p);color:#fff}#hdrUser:hover{background:var(--p2);color:#fff}
+.cartbtn{position:relative}
+.cartbtn .n{position:absolute;top:-5px;right:-5px;background:var(--p);color:#fff;font-size:10.5px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;font-weight:700;border:2px solid #fff}
+.burger{display:none;padding:6px}
+@media(max-width:900px){
+  .links{display:none;position:absolute;top:66px;left:0;right:0;background:#fff;flex-direction:column;padding:8px 16px 14px;margin:0;border-bottom:1px solid var(--line);box-shadow:var(--sh)}
+  .links.open{display:flex}.links a.on:after{display:none}
+  .burger{display:block}.hide-m{display:none}
+}
+@media(max-width:600px){.nav{gap:8px}.logo{font-size:15px}.logo small{display:none}.logo i{width:32px;height:32px}.nav-r{gap:5px}.pill{padding:8px 10px}#hdrUser{max-width:100px;overflow:hidden;text-overflow:ellipsis}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:14px;transition:.15s;min-height:42px;white-space:nowrap}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--p2);box-shadow:0 6px 16px rgba(228,0,43,.25)}
+.btn-a{background:var(--warm);color:#fff}.btn-a:hover{filter:brightness(1.05);box-shadow:0 6px 16px rgba(255,106,19,.3)}
+.btn-w{background:#fff;color:var(--p)}.btn-w:hover{background:#fff4f5}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}.btn-ghost:hover{background:rgba(255,255,255,.24)}
+.btn-o{border:1.5px solid var(--line);background:#fff;color:var(--ink)}.btn-o:hover{border-color:var(--p);color:var(--p)}
+.btn-g{color:var(--p);background:var(--p3)}.btn-g:hover{background:#FFE3E8}
+.btn-sm{padding:7px 14px;font-size:13px;min-height:36px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.w100{width:100%}
+
+/* hero */
+.hero{position:relative;background:var(--deep);color:#fff;overflow:hidden;padding:64px 0 84px}
+.hero .petal{position:absolute;left:-8%;top:-30%;width:72%;height:165%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.08;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+.hero p{opacity:.95;margin:18px 0 28px;font-size:16.5px;max-width:520px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600}
+.flow{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:26px;backdrop-filter:blur(6px)}
+.flow h4{font-size:14px;font-weight:600;opacity:.85;margin-bottom:10px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-top:1px solid rgba(255,255,255,.14)}
+.step:first-of-type{border-top:0}
+.step .no{flex:none;width:32px;height:32px;border-radius:10px 10px 10px 3px;background:#fff;color:var(--p);display:grid;place-items:center;font-weight:700;font-size:14px}
+.step b{display:block;font-weight:600}.step span{font-size:13px;opacity:.8}
+.stats{display:flex;gap:36px;margin-top:36px;flex-wrap:wrap}
+.stats div b{display:block;font-size:28px;font-weight:700;letter-spacing:-.5px}
+.stats div span{font-size:12.5px;opacity:.8}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero .petal{width:150%;left:-45%;top:-12%;height:58%}}
+
+/* sections */
+main{min-height:70vh}
+.sec{padding:44px 0}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.sec-h h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
+.sec-h p{color:var(--mut);font-size:14px}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.18s}
+a.card:hover,.card.prod:hover,.cand:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.pad{padding:18px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--p3);color:var(--p)}
+.tag.live{background:#fff;color:var(--ok)}.tag.end{background:#fff;color:var(--bad)}
+.tag.live:before,.tag.end:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+/* event cover: kelopak */
+.ev-cover{height:138px;position:relative;display:flex;align-items:flex-end;padding:16px 18px;color:#fff;overflow:hidden}
+.ev-cover:before{content:"";position:absolute;width:150%;height:210%;left:-62%;top:-55%;border-radius:0 48% 52% 0/0 55% 45% 0;background:var(--warm);opacity:.95}
+.ev-cover.v1{background:var(--deep)}
+.ev-cover.v2{background:linear-gradient(135deg,#5E0A2E,#A8002A)}.ev-cover.v2:before{background:linear-gradient(165deg,#E4002B,#FF6A13);left:-70%}
+.ev-cover.v3{background:linear-gradient(135deg,#C8102E,#FF0A54)}.ev-cover.v3:before{background:linear-gradient(165deg,#FF6A13,#FFB81C);left:-80%;opacity:.9}
+.ev-cover h3,.ev-cover .tag{position:relative}
+.ev-cover h3{font-size:19px;font-weight:700;line-height:1.2;text-shadow:0 2px 12px rgba(80,0,20,.25)}
+.ev-cover .tag{position:absolute;top:14px;left:16px}
+.ev-cover .emo{display:none}
+.avs{display:flex}.avs svg{margin-left:-8px;border:2px solid #fff;border-radius:50%}.avs svg:first-child{margin-left:0}
+.cd{font-variant-numeric:tabular-nums;font-weight:600}
+
+/* event detail */
+.ev-hero{position:relative;color:#fff;padding:38px 0 42px;overflow:hidden;background:var(--deep)}
+.ev-hero:before{content:"";position:absolute;width:62%;height:200%;left:-14%;top:-50%;border-radius:0 50% 50% 0/0 55% 45% 0;background:var(--warm)}
+.ev-hero .wrap{position:relative}
+.ev-hero h1{font-size:clamp(26px,3.4vw,38px);font-weight:700;line-height:1.12;letter-spacing:-.6px;text-wrap:balance}
+.ev-hero .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.ev-hero .meta span{display:inline-flex;align-items:center;gap:6px}
+.cdbox{display:flex;gap:8px;margin-top:10px}
+.cdbox div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:9px 12px;text-align:center;min-width:64px}
+.cdbox b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.cdbox span{font-size:11px;opacity:.85}
+.cand{display:flex;flex-direction:column}
+.cand .top{padding:24px 18px 10px;text-align:center;position:relative}
+.cand .rank{position:absolute;top:12px;left:12px;font-weight:700;font-size:12px;background:#F3F3F6;color:var(--mut);border-radius:8px;padding:3px 9px}
+.cand .rank.r1{background:var(--warm);color:#fff}
+.cand .num{position:absolute;top:13px;right:14px;font-size:12px;color:var(--mut);font-weight:600}
+.cand h4{font-size:16px;font-weight:600;margin-top:12px}
+.cand .bio{font-size:13px;color:var(--mut);min-height:40px}
+.cand .bot{padding:12px 18px 18px;margin-top:auto}
+.bar{height:7px;background:#F3F3F6;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--orange));border-radius:99px;transition:width .6s}
+.votes{font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+
+/* product */
+.prod .img{height:150px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(160deg,#FFF1F3,#FFF7EC)}
+.prod .img:before{content:"";position:absolute;width:120%;height:160%;left:-55%;top:-30%;border-radius:0 50% 50% 0;background:var(--warm);opacity:.12}
+.prod .img .pic{position:relative;width:64px;height:64px;border-radius:18px 18px 18px 5px;background:var(--warm);display:grid;place-items:center;color:#fff;box-shadow:0 10px 22px rgba(228,0,43,.25)}
+.prod .img .pic svg{width:32px;height:32px}
+.prod{display:flex;flex-direction:column}.prod .pad{flex:1;display:flex;flex-direction:column}.prod .pad>.btn{margin-top:auto}.prod .pad>.row{margin-bottom:12px}
+.prod h4{font-size:15px;font-weight:600;line-height:1.35}
+.price{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bonus{display:inline-flex;align-items:center;gap:5px;background:var(--p3);color:var(--p);font-weight:600;font-size:12px;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.bonus svg{width:14px;height:14px}
+
+/* packages */
+.pkg{border:1.5px solid var(--line);border-radius:var(--r);padding:22px 18px;background:#fff;position:relative;text-align:center;transition:.15s}
+.pkg:hover{border-color:var(--p);box-shadow:var(--sh)}
+.pkg.best{border:2px solid var(--p)}
+.pkg .rib{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--warm);color:#fff;font-size:11px;font-weight:600;padding:3px 12px;border-radius:99px;white-space:nowrap}
+.pkg .q{font-size:40px;font-weight:700;color:var(--p);line-height:1;letter-spacing:-1px}
+.pkg .q small{font-size:14px;color:var(--mut);font-weight:500;letter-spacing:0}
+.pkg .per{font-size:12px;color:var(--mut)}
+.pkg .save{color:var(--ok);font-weight:600;font-size:12px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{padding:8px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:500;font-size:14px;min-height:38px}
+.tabs button:hover{border-color:var(--p);color:var(--p)}
+.tabs button.on{background:var(--p);color:#fff;border-color:var(--p)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:11px 12px;border-bottom:1px solid var(--line);background:#FAFAFC}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tblwrap{overflow-x:auto}
+.st{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.st.paid{background:#E7F6EE;color:var(--ok)}.st.pend{background:#FFF4E0;color:#B25E00}.st.exp{background:#FDECEA;color:var(--bad)}
+
+/* leaderboard */
+.lb-item{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.lb-item:last-child{border-bottom:0}
+.lb-pos{width:30px;height:30px;border-radius:9px 9px 9px 3px;font-weight:700;font-size:14px;color:var(--mut);background:#F3F3F6;display:grid;place-items:center;flex:none}
+.lb-item.p1 .lb-pos{background:var(--warm);color:#fff}.lb-item.p2 .lb-pos{background:#2B2B35;color:#fff}.lb-item.p3 .lb-pos{background:#FFE1C7;color:#A64B00}
+.lb-main{flex:1;min-width:0}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end;margin-bottom:20px}
+.pod{background:#fff;border:1px solid var(--line);border-radius:var(--r);text-align:center;padding:18px 10px}
+.pod.c1{padding:26px 10px;border:2px solid var(--p);box-shadow:var(--sh)}
+.pod .m{display:grid;margin:0 auto 8px;place-items:center;width:30px;height:30px;border-radius:9px 9px 9px 3px;font-weight:700;font-size:14px;background:#F3F3F6;color:var(--mut)}
+.pod.c1 .m{background:var(--warm);color:#fff}.pod.c2 .m{background:#2B2B35;color:#fff}.pod.c3 .m{background:#FFE1C7;color:#A64B00}
+
+/* forms */
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.inp{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:none;font-size:16px;min-height:44px}
+.inp:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(228,0,43,.1)}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.qty button{width:40px;height:40px;font-size:18px;font-weight:600;color:var(--p)}
+.qty button:hover{background:var(--p3)}
+.qty input{width:60px;text-align:center;border:0;outline:none;font-weight:700;font-size:16px;height:40px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{padding:7px 13px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;background:#fff;min-height:36px}
+.quick button:hover{border-color:var(--p);color:var(--p)}
+
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.sticky{position:sticky;top:86px}
+.sumrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}
+.sumrow span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sumrow.tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:12px;font-weight:700;font-size:17px}
+.ci{display:flex;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ci .ic{width:54px;height:54px;border-radius:15px 15px 15px 4px;background:var(--warm);color:#fff;display:grid;place-items:center;flex:none}
+.ci .ic svg{width:26px;height:26px}
+
+/* pay */
+.paym{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.paym label{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600;font-size:14px;background:#fff;min-height:48px}
+.paym input{accent-color:var(--p)}
+.paym label:has(input:checked){border-color:var(--p);background:var(--p3);color:var(--p)}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:inline-block}
+.va{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:700;letter-spacing:2px;background:var(--p3);color:var(--p);padding:12px 16px;border-radius:12px;display:inline-block}
+.demo-note{background:#FFF7EC;border:1px solid #FFD9A8;color:#7A4100;border-radius:12px;padding:11px 14px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.demo-note .ico{color:var(--orange);margin-top:1px}
+.code{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.5px;background:var(--p3);color:var(--p);padding:3px 8px;border-radius:7px;font-size:13px;white-space:nowrap}
+.big-ic{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:22px 22px 22px 6px;background:var(--warm);color:#fff;box-shadow:0 12px 26px rgba(228,0,43,.25)}
+.big-ic svg{width:36px;height:36px}
+.big-ic.soft{background:#F3F3F6;color:var(--mut);box-shadow:none}
+
+/* wallet */
+.walletcard{background:var(--deep);color:#fff;border-radius:20px;padding:24px;position:relative;overflow:hidden}
+.walletcard:before{content:"";position:absolute;width:90%;height:200%;right:-55%;top:-50%;border-radius:50% 0 0 50%/55% 0 0 45%;background:var(--warm);opacity:.85}
+.walletcard>*{position:relative}
+.walletcard .big{font-size:46px;font-weight:700;line-height:1.1;letter-spacing:-1px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.kpi b{display:block;font-size:24px;font-weight:700;color:var(--ink);margin:4px 0;font-variant-numeric:tabular-nums;letter-spacing:-.4px;white-space:nowrap}
+.kpi span{font-size:12.5px;color:var(--mut);font-weight:500}
+.kpi:first-child b{color:var(--p)}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(22,10,18,.55);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.show{display:flex;animation:fd .15s}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:440px;max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.25);animation:up .2s}
+.modal .mh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal .mh h3{font-size:17px;font-weight:700}
+.modal .mb{padding:20px}
+.x{color:var(--mut);padding:4px;display:grid;place-items:center}
+@keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(16px);opacity:0}}
+
+/* toast */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;font-size:14px;z-index:99;transition:.3s;box-shadow:var(--sh);max-width:90vw;opacity:0;visibility:hidden}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+
+.empty{text-align:center;padding:44px 20px;color:var(--mut)}
+.empty h3{color:var(--ink);margin-top:14px}
+footer{background:#1A0710;color:#cdb9c2;padding:30px 0;margin-top:40px;font-size:13px;position:relative;overflow:hidden}
+footer:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--warm)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a:hover{color:#fff}
+.confetti{position:fixed;top:-10px;z-index:120;pointer-events:none;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.how .card{padding:22px}
+.how .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px 14px 14px 4px;background:var(--warm);color:#fff}
+.how .ic svg{width:24px;height:24px}
+.how h3{font-size:16px;font-weight:600}
+
+/* auth & misc */
+.authtabs{display:grid;grid-template-columns:1fr 1fr;background:#F3F3F6;border-radius:999px;padding:4px;margin-bottom:16px}
+.authtabs button{padding:9px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mut)}
+.authtabs button.on{background:#fff;color:var(--p);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.spin{width:34px;height:34px;border:3px solid var(--p3);border-top-color:var(--p);border-radius:50%;animation:sp .8s linear infinite;margin:80px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:#FDECEA;color:var(--bad);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:500}
+.okmsg{background:#E7F6EE;color:var(--ok);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:500}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.3}}
+.mini{width:88px;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;font-size:14px}
+.role{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;background:#F3F3F6;color:var(--mut)}
+.role.admin{background:var(--p3);color:var(--p)}
+.saldo-bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#/" class="logo"><i>AM</i><div>AJAK MAIN<small>VOTING</small></div></a>
+    <nav class="links" id="links">
+      <a href="#/" data-r="">Beranda</a>
+      <a href="#/voting" data-r="voting">Voting</a>
+      <a href="#/ballot" data-r="ballot">Beli Ballot</a>
+      <a href="#/katalog" data-r="katalog">Marketplace</a>
+      <a href="#/leaderboard" data-r="leaderboard">Klasemen</a>
+      <a href="#/tukar" data-r="tukar">Tukar Kode</a>
+      <a href="#/admin" data-r="admin" id="navAdmin" style="display:none">Admin</a>
+    </nav>
+    <div class="nav-r">
+      <a href="#/dompet" class="pill" title="Saldo suara"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg> <b id="hdrWallet">0</b> <span class="hide-m">suara</span></a>
+      <a href="#/keranjang" class="pill cartbtn" title="Keranjang" aria-label="Keranjang"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="n" id="hdrCart" style="display:none">0</span></a>
+      <button class="pill" id="hdrUser" data-act="login">Masuk</button>
+      <button class="burger" data-act="burger" aria-label="Menu"><svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="app"><div class="spin"></div></main>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:#fff">AJAK MAIN</b> · Serunya kampus mulai di sini · Fitur Voting © 2026 Inlife Surabaya</div>
+    <div><a href="#/cara">Cara Voting</a> · <a href="#/admin">Panel Admin</a> · <a href="https://ajakmain.inlifesurabaya.com" target="_blank" rel="noopener">ajakmain.inlifesurabaya.com</a></div>
+  </div>
+</footer>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ======================================================================
+   AJAK MAIN — Fitur Voting (frontend)
+   Backend: Supabase (PostgreSQL + Auth + RLS + RPC + Realtime).
+   Semua perubahan saldo & suara terjadi di server lewat fungsi RPC:
+   create_order, pay_order, cast_vote, redeem_code (lihat supabase/schema.sql).
+   ====================================================================== */
+const CFG = window.AJAKMAIN_CONFIG || {};
+const CONFIGURED = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && !/YOUR-|xxxx/i.test(CFG.SUPABASE_URL + CFG.SUPABASE_ANON_KEY));
+const sb = CONFIGURED && window.supabase ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+const VOTE_PRICE = 2000, DAY = 864e5;
+const IC={"ballot": "<path d=\"m9 12 2 2 4-4\"/><path d=\"M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z\"/><path d=\"M22 19H2\"/>", "cart": "<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>", "ticket": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2M13 17v2M13 11v2\"/>", "trophy": "<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/>", "refresh": "<path d=\"M21 12a9 9 0 1 1-3-6.7L21 8\"/><path d=\"M21 3v5h-5\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"/>", "building": "<path d=\"M3 21h18\"/><path d=\"M5 21V7l8-4v18\"/><path d=\"M19 21V11l-6-4\"/><path d=\"M9 9v.01M9 12v.01M9 15v.01M9 18v.01\"/>", "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "signal": "<path d=\"M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16\"/>", "shirt": "<path d=\"M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.2a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2Z\"/>", "cup": "<path d=\"M5 8h14l-1.5 12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2Z\"/><path d=\"M4 4h16v4H4z\"/>", "box": "<path d=\"M21 8 12 3 3 8v8l9 5 9-5Z\"/><path d=\"m3 8 9 5 9-5M12 13v8\"/>", "pen": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/>", "phone": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><path d=\"M12 18h.01\"/>", "bank": "<path d=\"M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7\"/><path d=\"m12 2 10 5H2Z\"/>", "qr": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3\"/>", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "lock": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "heart": "<path d=\"M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/>", "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/>", "arrow": "<path d=\"M5 12h14M13 6l6 6-6 6\"/>"};
+const ic=(n,c='ico')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||IC.box}</svg>`;
+function prodIcon(name){ const n=String(name||'').toLowerCase(); if(/data|unlimited|kuota|pulsa/.test(n)) return 'signal'; if(/kaos|hoodie|jaket|shirt/.test(n)) return 'shirt'; if(/tumbler|botol|gelas/.test(n)) return 'cup'; if(/totebag|tas|bag/.test(n)) return 'bag'; if(/tulis|pena|pulpen|buku/.test(n)) return 'pen'; return 'box'; }
+const COVERS=['v1','v2','v3'];
+const coverOf = e => COVERS[Math.max(0,D.events.indexOf(e))%COVERS.length];
+
+const LS = 'ajakmain_local_v2';
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+const fmt = n => Math.round(n || 0).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tdate = t => t ? new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '-';
+const ms = t => new Date(t).getTime();
+
+/* ---------- state ---------- */
+const D = { events:[], packages:[], products:[], user:null, profile:null };
+let L = (()=>{ try{ return JSON.parse(localStorage.getItem(LS)) || {cart:[], pending:null}; }catch(e){ return {cart:[], pending:null}; } })();
+function saveL(){ try{ localStorage.setItem(LS, JSON.stringify(L)); }catch(e){} refreshHeader(); }
+const wallet = () => D.profile?.wallet || 0;
+const isAdmin = () => D.profile?.role === 'admin';
+
+/* ---------- data ---------- */
+function must(res){ if(res.error) throw res.error; return res.data; }
+async function loadCatalog(){
+  const [e, p, pr] = await Promise.all([
+    sb.from('events').select('*, candidates(*)').order('created_at'),
+    sb.from('packages').select('*').order('sort'),
+    sb.from('products').select('*').order('sort'),
+  ]);
+  D.events = must(e).map(x => ({...x, candidates: (x.candidates||[]).sort((a,b)=>a.no.localeCompare(b.no))}));
+  D.packages = must(p); D.products = must(pr);
+}
+async function loadProfile(){
+  if(!D.user){ D.profile = null; return; }
+  D.profile = must(await sb.from('profiles').select('*').eq('id', D.user.id).maybeSingle());
+}
+async function rpc(fn, args){ const r = await sb.rpc(fn, args); if(r.error) throw r.error; return r.data; }
+
+/* ---------- helpers ---------- */
+const ev = id => D.events.find(e=>e.id===id);
+const totalVotes = e => e.candidates.reduce((a,c)=>a+c.votes,0);
+const sorted = e => [...e.candidates].sort((a,b)=>b.votes-a.votes);
+const isLive = e => ms(e.ends_at) > Date.now();
+const activePackages = () => D.packages.filter(p=>p.active);
+const activeProducts = () => D.products.filter(p=>p.active);
+function avatar(name, color, size=72){
+  const ini = String(name).split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w[0]||'')).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '?';
+  const c = /^#[0-9a-f]{6}$/i.test(color) ? color : '#E4002B';
+  const gid = 'g' + Math.random().toString(36).slice(2,8);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".65"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#${gid})"/><text x="36" y="44" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="24" fill="#fff">${esc(ini)}</text></svg>`;
+}
+function left(t){ const d=Math.max(0,ms(t)-Date.now()); return {d:Math.floor(d/DAY),h:Math.floor(d%DAY/36e5),m:Math.floor(d%36e5/6e4),s:Math.floor(d%6e4/1e3),done:d===0}; }
+function leftTxt(t){ const l=left(t); return l.done ? 'Voting ditutup' : (l.d ? `${l.d} hari ${l.h} jam lagi` : `${l.h} jam ${l.m} menit lagi`); }
+function cdBoxHtml(t){ const l=left(t); return [['d','Hari'],['h','Jam'],['m','Menit'],['s','Detik']].map(([k,n])=>`<div><b>${String(l[k]).padStart(2,'0')}</b><span>${n}</span></div>`).join(''); }
+function payLeft(t){ const d=Math.max(0,ms(t)-Date.now()); return `${String(Math.floor(d/6e4)).padStart(2,'0')}:${String(Math.floor(d%6e4/1e3)).padStart(2,'0')}`; }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800); }
+const errMsg = e => (e && (e.message || e.error_description)) || 'Terjadi kesalahan, coba lagi';
+function confetti(){
+  const cols=['#E4002B','#FF0A54','#FF6A13','#FFB81C','#8A0B3C','#ffffff'];
+  for(let i=0;i<60;i++){ const c=document.createElement('i'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw'; c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s'; c.style.animationDelay=Math.random()*.4+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3800); }
+}
+function itemInfo(i){
+  if(i.type==='product'){ const p=D.products.find(x=>x.id===i.ref); return p && {name:p.name, emo:prodIcon(p.name), price:p.price, votes:p.votes, sub:`Bonus ${p.votes} suara / item`}; }
+  if(i.type==='ballot'){ const p=D.packages.find(x=>x.id===i.ref); return p && {name:`Paket ${p.votes} Suara`, emo:'ballot', price:p.price, votes:p.votes, sub:'Paket ballot voting'}; }
+  return {name:'Ballot Satuan', emo:'ballot', price:VOTE_PRICE, votes:1, sub:`${rp(VOTE_PRICE)} / suara`};
+}
+function cleanCart(){ L.cart = L.cart.filter(i=>itemInfo(i)); }
+const cartCount = () => L.cart.reduce((a,i)=>a+i.qty,0);
+const cartTotals = () => L.cart.reduce((a,i)=>{ const f=itemInfo(i); if(f){ a.total+=f.price*i.qty; a.votes+=f.votes*i.qty; } return a; },{total:0,votes:0});
+function orderStatus(o){ return o.status==='pending' && ms(o.expires_at)<Date.now() ? 'expired' : o.status; }
+function stBadge(o){ const s=orderStatus(o); return s==='paid'?'<span class="st paid">Lunas</span>':s==='pending'?'<span class="st pend">Menunggu</span>':`<span class="st exp">${s==='cancelled'?'Dibatalkan':'Kedaluwarsa'}</span>`; }
+
+function refreshHeader(){
+  $('#hdrWallet').textContent = fmt(wallet());
+  const n=cartCount(), b=$('#hdrCart'); b.textContent=n; b.style.display=n?'grid':'none';
+  $('#hdrUser').innerHTML = D.user ? ic('user') + ' ' + esc((D.profile?.full_name || D.user.email).split(' ')[0]) : 'Masuk';
+  $('#navAdmin').style.display = isAdmin() ? '' : 'none';
+}
+
+/* ---------- modal ---------- */
+function openModal(html){ $('#modal').innerHTML=html; $('#ov').classList.add('show'); }
+function closeModal(){ $('#ov').classList.remove('show'); }
+$('#ov').addEventListener('click', e=>{ if(e.target.id==='ov') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+let afterLogin = null;
+function authModal(tab='login', after){
+  if(after) afterLogin = after;
+  if(D.user){
+    openModal(`<div class="mh"><h3>Akun Saya</h3><button class="x" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
+    <div class="mb">
+      <div class="row">${avatar(D.profile?.full_name||D.user.email,'#E4002B',52)}<div><b>${esc(D.profile?.full_name||'')}</b> <span class="role ${isAdmin()?'admin':''}">${esc(D.profile?.role||'user')}</span><div class="xs mut">${esc(D.user.email)}</div></div></div>
+      <form id="profileForm" class="mt16">
+        <label class="field"><span>Nama lengkap</span><input class="inp" name="full_name" required maxlength="60" value="${esc(D.profile?.full_name||'')}"></label>
+        <label class="field"><span>No. WhatsApp</span><input class="inp" name="contact" maxlength="30" value="${esc(D.profile?.contact||'')}"></label>
+        <label class="field"><span>Kampus</span><input class="inp" name="campus" maxlength="60" value="${esc(D.profile?.campus||'')}"></label>
+        <button class="btn btn-p w100">Simpan Profil</button>
+      </form>
+      ${isAdmin()?`<a href="#/admin" class="btn btn-a w100 mt8" data-act="close">${ic('gear')} Panel Admin</a>`:''}
+      <button class="btn btn-o w100 mt8" data-act="logout">Keluar</button>
+    </div>`);
+    return;
+  }
+  const isLogin = tab==='login';
+  openModal(`<div class="mh"><h3>${isLogin?'Masuk ke AJAK MAIN':'Buat Akun AJAK MAIN'}</h3><button class="x" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
+  <div class="mb">
+    <div class="authtabs"><button class="${isLogin?'on':''}" data-act="authTab" data-t="login">Masuk</button><button class="${isLogin?'':'on'}" data-act="authTab" data-t="register">Daftar</button></div>
+    <form id="${isLogin?'loginForm':'registerForm'}">
+      ${isLogin?'':`<label class="field"><span>Nama lengkap</span><input class="inp" name="full_name" required maxlength="60" autocomplete="name"></label>`}
+      <label class="field"><span>Email</span><input class="inp" type="email" name="email" required autocomplete="email"></label>
+      <label class="field"><span>Password</span><input class="inp" type="password" name="password" required minlength="6" autocomplete="${isLogin?'current-password':'new-password'}"></label>
+      ${isLogin?'':`<div class="row"><label class="field" style="flex:1"><span>No. WhatsApp</span><input class="inp" name="contact" maxlength="30"></label><label class="field" style="flex:1"><span>Kampus</span><input class="inp" name="campus" maxlength="60"></label></div>`}
+      <div id="authMsg"></div>
+      <button class="btn btn-p w100 mt8" type="submit">${isLogin?'Masuk':'Daftar'}</button>
+    </form>
+    ${isLogin?`<div class="demo-note mt16"><span>Akun demo:<br>User: <span class="code">user@ajakmain.id</span> / <span class="code">User#2026</span><br>Admin: <span class="code">admin@ajakmain.id</span> / <span class="code">Admin#2026</span></span></div>`:''}
+  </div>`);
+}
+function requireLogin(fn){ if(D.user) fn(); else { toast('Masuk dulu untuk melanjutkan'); authModal('login', fn); } }
+
+function voteModal(eid, cid){
+  const e=ev(eid), c=e?.candidates.find(x=>x.id===cid); if(!c) return;
+  if(!isLive(e)) return toast('Voting untuk event ini sudah ditutup');
+  const max=wallet();
+  openModal(`<div class="mh"><h3>Beri Suara</h3><button class="x" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
+  <div class="mb">
+    <div class="row">${avatar(c.name,c.color,56)}<div><b>${esc(c.name)}</b><div class="xs mut">No. ${esc(c.no)} · ${esc(e.title)}</div></div></div>
+    <div class="row between mt16" style="background:var(--p3);border-radius:12px;padding:12px 14px"><span class="sm"><b>Saldo suaramu</b></span><span class="votes">${fmt(max)}</span></div>
+    ${max>0?`
+      <div class="mt16"><div class="sm" style="font-weight:700;margin-bottom:8px">Jumlah suara</div>
+        <div class="row" style="flex-wrap:wrap">
+          <div class="qty"><button data-act="vq" data-d="-1" aria-label="Kurangi">−</button><input id="vq" type="number" min="1" max="${max}" value="1" aria-label="Jumlah suara"><button data-act="vq" data-d="1" aria-label="Tambah">+</button></div>
+          <div class="quick">${[5,10,25].filter(n=>n<max).map(n=>`<button data-act="vqset" data-n="${n}">${n}</button>`).join('')}<button data-act="vqset" data-n="${max}">Semua</button></div>
+        </div></div>
+      <button class="btn btn-p w100 mt16" data-act="doVote" data-e="${esc(eid)}" data-c="${esc(cid)}">${ic('ballot')} Kirim Suara</button>
+      <p class="xs mut mt8" style="text-align:center">Suara yang sudah dikirim tidak bisa ditarik kembali.</p>`
+    :`
+      <p class="sm mt16">Saldo suaramu masih kosong. Dapatkan suara dengan membeli ballot atau produk di marketplace.</p>
+      <div class="grid mt12" style="grid-template-columns:1fr 1fr;gap:8px">
+        ${activePackages().slice(1,5).map(p=>`<button class="pkg" style="padding:12px" data-act="quickBuy" data-p="${esc(p.id)}" data-e="${esc(eid)}" data-c="${esc(cid)}"><div class="q" style="font-size:24px">${p.votes}<small> suara</small></div><div class="sm" style="font-weight:800;margin-top:4px">${rp(p.price)}</div></button>`).join('')}
+      </div>
+      <a href="#/katalog" class="btn btn-o w100 mt12" data-act="setPending" data-e="${esc(eid)}" data-c="${esc(cid)}">${ic('bag')} Belanja produk (dapat bonus suara)</a>
+      <a href="#/tukar" class="btn btn-g w100 mt8" data-act="setPending" data-e="${esc(eid)}" data-c="${esc(cid)}">${ic('ticket')} Punya kode ballot? Tukar di sini</a>`}
+  </div>`);
+}
+
+/* ---------- views ---------- */
+function evCard(e){
+  const live=isLive(e);
+  return `<a href="#/event/${esc(e.id)}" class="card">
+    <div class="ev-cover ${coverOf(e)}"><span class="tag ${live?'live':'end'}">${live?'Berlangsung':'Selesai'}</span><h3>${esc(e.title)}</h3></div>
+    <div class="pad"><div class="xs mut">${esc(e.org)}</div>
+      <div class="row between mt12"><div class="avs">${e.candidates.slice(0,4).map(c=>avatar(c.name,c.color,32)).join('')}</div>
+        <div style="text-align:right"><b style="color:var(--p)" data-tv="${esc(e.id)}">${fmt(totalVotes(e))}</b> <span class="xs mut">suara</span></div></div>
+      <div class="row between mt12 sm"><span class="mut">${ic('clock')} <span class="cd" data-cd="${esc(e.ends_at)}">${leftTxt(e.ends_at)}</span></span><span class="row" style="gap:4px;color:var(--p);font-weight:600">Vote ${ic('arrow')}</span></div>
+    </div></a>`;
+}
+function prodCard(p){
+  return `<div class="card prod"><div class="img"><div class="pic">${ic(prodIcon(p.name))}</div></div>
+    <div class="pad"><div class="xs mut">${esc(p.category)}</div><h4 class="mt8">${esc(p.name)}</h4>
+      <div class="row between mt12"><span class="price">${rp(p.price)}</span><span class="bonus">${ic('ballot')} +${fmt(p.votes)} suara</span></div>
+      <button class="btn btn-p w100 mt12 btn-sm" data-act="addProd" data-p="${esc(p.id)}">+ Keranjang</button></div></div>`;
+}
+function vHome(){
+  const tv=D.events.reduce((a,e)=>a+totalVotes(e),0), nc=D.events.reduce((a,e)=>a+e.candidates.length,0);
+  return `<section class="hero"><svg class="petal" viewBox="0 0 600 700" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hp" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#FF0A54"/><stop offset=".4" stop-color="#FF3040"/><stop offset=".75" stop-color="#FF6A13"/><stop offset="1" stop-color="#FFB81C"/></linearGradient></defs><path d="M0 0H330C430 70 520 170 545 300C570 430 500 520 420 600C380 640 360 670 350 700H0Z" fill="url(#hp)"/></svg><div class="wrap">
+    <div><span class="eyebrow">Fitur baru di AJAK MAIN</span>
+      <h1 class="mt16">Belanja kebutuhan kampus, dapat suara untuk jagoanmu.</h1>
+      <p>Setiap pembelian paket data, merchandise, dan produk kampus di AJAK MAIN otomatis menghasilkan suara voting. Mau langsung dukung? Beli ballot mulai ${rp(VOTE_PRICE)} per suara.</p>
+      <div class="cta"><a href="#/voting" class="btn btn-w">${ic('ballot')} Mulai Voting</a><a href="#/katalog" class="btn btn-ghost">${ic('bag')} Belanja & Dapat Suara</a></div>
+      <div class="stats"><div><b>${fmt(tv)}</b><span>Suara masuk</span></div><div><b>${D.events.filter(isLive).length}</b><span>Event aktif</span></div><div><b>${nc}</b><span>Kandidat</span></div></div></div>
+    <div class="flow"><h4>Cara kerjanya</h4>
+      <div class="step"><div class="no">1</div><div><b>Beli ballot atau produk</b><span>Paket ballot, atau produk marketplace yang memberi bonus suara</span></div></div>
+      <div class="step"><div class="no">2</div><div><b>Bayar via QRIS / e-wallet / VA</b><span>Suara otomatis masuk saldo setelah pembayaran lunas</span></div></div>
+      <div class="step"><div class="no">3</div><div><b>Pilih kandidat & kirim suara</b><span>Bagikan suaramu ke satu atau beberapa kandidat</span></div></div>
+      <div class="step"><div class="no">4</div><div><b>Pantau klasemen real-time</b><span>Angka suara diperbarui langsung tanpa refresh</span></div></div></div>
+  </div></section>
+  <section class="sec"><div class="wrap">
+    <div class="sec-h"><div><h2>Event Voting</h2><p><span class="live-dot"></span>Data langsung dari server</p></div><a href="#/voting" class="btn btn-o btn-sm">Lihat semua →</a></div>
+    ${D.events.length?`<div class="grid g3">${D.events.map(evCard).join('')}</div>`:`<div class="card empty">Belum ada event voting.</div>`}
+  </div></section>
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="sec-h"><div><h2>Belanja Sambil Dukung</h2><p>Setiap produk memberi bonus suara</p></div><a href="#/katalog" class="btn btn-o btn-sm">Ke marketplace →</a></div>
+    <div class="grid g4">${activeProducts().slice(0,4).map(prodCard).join('')}</div>
+  </div></section>`;
+}
+function vVoting(){
+  return `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>Semua Event Voting</h2><p>Pilih event, lalu dukung kandidatmu</p></div></div>
+    ${D.events.length?`<div class="grid g3">${D.events.map(evCard).join('')}</div>`:`<div class="card empty">Belum ada event voting.</div>`}</div></section>`;
+}
+async function vEvent(id){
+  const e=ev(id); if(!e) return vNotFound();
+  const tv=totalVotes(e), rk=sorted(e), live=isLive(e);
+  let sup=[]; try{ sup = await rpc('event_supporters',{p_event:id}) || []; }catch(_){}
+  return `<section class="ev-hero"><div class="wrap">
+    <a href="#/voting" class="sm" style="opacity:.8">← Semua event</a>
+    <div class="row between mt12" style="align-items:flex-end;flex-wrap:wrap;gap:20px">
+      <div style="max-width:640px"><span class="tag ${live?'live':'end'}">${live?'Voting dibuka':'Voting ditutup'}</span>
+        <h1 class="mt12">${esc(e.title)}</h1><p class="mt8" style="opacity:.9">${esc(e.description)}</p>
+        <div class="meta"><span>${ic('building')} ${esc(e.org)}</span><span>${ic('ballot')} ${fmt(tv)} suara</span><span>${ic('users')} ${e.candidates.length} kandidat</span></div></div>
+      <div><div class="xs" style="opacity:.8">${live?'Voting berakhir dalam':'Voting telah berakhir'}</div><div class="cdbox" data-cdbox="${esc(e.ends_at)}">${cdBoxHtml(e.ends_at)}</div></div>
+    </div></div></section>
+  <section class="sec"><div class="wrap">
+    <div class="saldo-bar">
+      <div class="row"><span class="ci" style="padding:0;border:0"><span class="ic" style="width:44px;height:44px">${ic('wallet')}</span></span><div><div class="xs mut">Saldo suaramu</div><b class="votes">${D.user?fmt(wallet()):'—'}</b></div></div>
+      <div class="row" style="flex-wrap:wrap"><a href="#/ballot" class="btn btn-a btn-sm">Beli Ballot</a><a href="#/katalog" class="btn btn-o btn-sm">Belanja Produk</a><a href="#/leaderboard/${esc(e.id)}" class="btn btn-g btn-sm">Klasemen</a></div>
+    </div>
+    ${e.candidates.length?`<div class="grid g4">${e.candidates.map(c=>{ const pct=tv?c.votes/tv*100:0, r=rk.indexOf(c)+1; return `
+      <div class="card cand"><div class="top"><span class="rank ${r===1?'r1':''}">#${r}</span><span class="num">No. ${esc(c.no)}</span>
+        ${avatar(c.name,c.color,84)}<h4>${esc(c.name)}</h4><div class="bio">${esc(c.bio)}</div></div>
+        <div class="bot"><div class="row between"><span class="votes">${fmt(c.votes)}</span><span class="sm mut">${pct.toFixed(1)}%</span></div>
+          <div class="bar mt8"><i style="width:${pct}%"></i></div>
+          <button class="btn btn-p w100 mt12" data-act="vote" data-e="${esc(e.id)}" data-c="${esc(c.id)}" ${live?'':'disabled'}>${live?ic('ballot')+' Vote':'Ditutup'}</button></div></div>`;}).join('')}</div>`
+    :`<div class="card empty">Kandidat belum ditambahkan.</div>`}
+    ${sup.length?`<div class="card mt24"><div class="pad"><h3 class="row" style="font-size:16px;gap:8px;color:var(--p)">${ic('heart')}<span style="color:var(--ink)">Pendukung teratas</span></h3>
+      ${sup.map((s,i)=>`<div class="row between mt8 sm"><span>${i+1}. ${esc(s.name)}</span><b>${fmt(s.total)} suara</b></div>`).join('')}</div></div>`:''}
+  </div></section>`;
+}
+function vBallot(){
+  return `<section class="sec"><div class="wrap">
+    <div class="sec-h"><div><h2>Beli Ballot Suara</h2><p>1 ballot = 1 suara. Makin banyak, makin hemat.</p></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;margin-top:8px">
+      ${activePackages().map(p=>{ const save=Math.round((1-p.price/(p.votes*VOTE_PRICE))*100); return `
+      <div class="pkg ${p.tag==='Paling Hemat'?'best':''}">${p.tag?`<span class="rib">${esc(p.tag)}</span>`:''}
+        <div class="q">${fmt(p.votes)}<small> suara</small></div><div class="price mt12">${rp(p.price)}</div>
+        <div class="per">${rp(p.price/p.votes)} / suara</div><div class="save" style="min-height:18px">${save>0?`Hemat ${save}%`:''}</div>
+        <div class="grid mt12" style="gap:6px"><button class="btn btn-p btn-sm" data-act="buyNow" data-p="${esc(p.id)}">Beli Sekarang</button><button class="btn btn-o btn-sm" data-act="addPkg" data-p="${esc(p.id)}">+ Keranjang</button></div>
+      </div>`;}).join('')}
+    </div>
+    <div class="card mt24"><div class="pad row between" style="flex-wrap:wrap;gap:14px">
+      <div><b>Jumlah custom</b><div class="sm mut">${rp(VOTE_PRICE)} per suara, tentukan sendiri jumlahnya</div></div>
+      <div class="row" style="flex-wrap:wrap"><div class="qty"><button data-act="cq" data-d="-1">−</button><input id="cq" type="number" min="1" max="1000" value="5"><button data-act="cq" data-d="1">+</button></div>
+        <b id="cqTot" style="min-width:90px">${rp(5*VOTE_PRICE)}</b><button class="btn btn-p btn-sm" data-act="addCustom">+ Keranjang</button></div>
+    </div></div>
+    <div class="demo-note mt16">${ic('info')}<span>Belanja produk di <a href="#/katalog" style="text-decoration:underline;font-weight:700">Marketplace</a> juga menghasilkan suara.</span></div>
+  </div></section>`;
+}
+let katCat='Semua';
+function vKatalog(){
+  const list=activeProducts(), cats=['Semua',...new Set(list.map(p=>p.category))];
+  const shown=list.filter(p=>katCat==='Semua'||p.category===katCat);
+  return `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>Marketplace AJAK MAIN</h2><p>Setiap pembelian produk menghasilkan suara voting otomatis</p></div></div>
+    <div class="tabs">${cats.map(c=>`<button class="${c===katCat?'on':''}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="grid g4">${shown.map(prodCard).join('')}</div></div></section>`;
+}
+function vCart(){
+  cleanCart();
+  if(!L.cart.length) return `<section class="sec"><div class="wrap"><div class="card empty"><div class="big-ic soft">${ic('cart')}</div><h3>Keranjang masih kosong</h3><p class="sm mt8">Tambahkan ballot atau produk untuk mendapatkan suara.</p><div class="row mt16" style="justify-content:center"><a href="#/ballot" class="btn btn-p">Beli Ballot</a><a href="#/katalog" class="btn btn-o">Marketplace</a></div></div></div></section>`;
+  const t=cartTotals();
+  return `<section class="sec"><div class="wrap"><div class="sec-h"><h2>Keranjang</h2></div><div class="two">
+    <div class="card">${L.cart.map((i,ix)=>{ const f=itemInfo(i); return `<div class="ci"><div class="ic">${ic(f.emo)}</div>
+      <div style="flex:1;min-width:0"><b>${esc(f.name)}</b><div class="xs mut">${esc(f.sub)}</div><div class="sm mt8"><b>${rp(f.price)}</b> · <span class="bonus">${ic('ballot')} ${fmt(f.votes*i.qty)} suara</span></div></div>
+      <div style="text-align:right"><div class="qty"><button data-act="cqty" data-i="${ix}" data-d="-1">−</button><input value="${i.qty}" readonly aria-label="Jumlah"><button data-act="cqty" data-i="${ix}" data-d="1">+</button></div>
+      <div><button class="xs mt8" style="color:var(--bad);font-weight:700" data-act="crm" data-i="${ix}">Hapus</button></div></div></div>`;}).join('')}</div>
+    <div class="card pad sticky"><h3 style="font-size:16px">Ringkasan</h3>
+      <div class="sumrow mt12"><span class="mut">Total item</span><span>${cartCount()}</span></div>
+      <div class="sumrow"><span class="mut">Suara didapat</span><span class="bonus">${ic('ballot')} ${fmt(t.votes)}</span></div>
+      <div class="sumrow tot"><span>Total bayar</span><span>${rp(t.total)}</span></div>
+      <button class="btn btn-p w100 mt16" data-act="checkout">Lanjut ke Pembayaran</button>
+      <p class="xs mut mt8">Harga & jumlah suara dihitung ulang oleh server saat checkout.</p></div>
+  </div></div></section>`;
+}
+function fakeQR(seed){
+  let h=0; for(const ch of seed) h=(h*31+ch.charCodeAt(0))>>>0; h=h||1;
+  const rnd=()=>{ h^=h<<13; h>>>=0; h^=h>>17; h^=h<<5; h>>>=0; return h/4294967296; };
+  const n=25,s=8; let r='';
+  const f=(x,y)=>`<rect x="${x*s}" y="${y*s}" width="${7*s}" height="${7*s}" fill="#1d1530"/><rect x="${(x+1)*s}" y="${(y+1)*s}" width="${5*s}" height="${5*s}" fill="#fff"/><rect x="${(x+2)*s}" y="${(y+2)*s}" width="${3*s}" height="${3*s}" fill="#1d1530"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const inF=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9); if(!inF&&rnd()>.5) r+=`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="#1d1530"/>`; }
+  return `<svg width="200" height="200" viewBox="0 0 ${n*s} ${n*s}" role="img" aria-label="QR simulasi"><rect width="100%" height="100%" fill="#fff"/>${r}${f(0,0)}${f(n-7,0)}${f(0,n-7)}</svg>`;
+}
+const METHODS=[['qris','QRIS','qr'],['gopay','GoPay','phone'],['ovo','OVO','phone'],['dana','DANA','phone'],['bca','VA BCA','bank'],['mandiri','VA Mandiri','bank']];
+async function vPay(id){
+  if(!D.user) return vNeedLogin('melihat pesanan');
+  const o = must(await sb.from('orders').select('*, order_items(*)').eq('id', id).maybeSingle());
+  if(!o) return vNotFound();
+  const st=orderStatus(o);
+  const items=o.order_items.map(i=>`<div class="sumrow"><span>${esc(i.name)} × ${i.qty}</span><span>${rp(i.price*i.qty)}</span></div>`).join('');
+  const summary=`<div class="card pad sticky"><div class="row between"><h3 style="font-size:16px">Pesanan</h3><span class="xs mut">${esc(o.id)}</span></div><div class="mt12">${items}</div>
+    <div class="sumrow"><span class="mut">Suara didapat</span><span class="bonus">${ic('ballot')} ${fmt(o.votes)}</span></div><div class="sumrow tot"><span>Total</span><span>${rp(o.total)}</span></div></div>`;
+  if(st==='paid'){
+    const pend=L.pending && ev(L.pending.eid);
+    return `<section class="sec"><div class="wrap"><div class="two"><div class="card pad" style="text-align:center">
+      <div class="big-ic">${ic('check')}</div><h2 class="mt16">Pembayaran Berhasil</h2>
+      <p class="mut mt8"><b style="color:var(--p)">${fmt(o.votes)} suara</b> sudah masuk ke saldomu.</p>
+      <div class="mt16 sm">Kode ballot pesanan ini: <span class="code">${esc(o.code)}</span></div>
+      <div class="xs mut mt8">Dibayar ${tdate(o.paid_at)} via ${esc(o.method||'-')}</div>
+      <div class="row mt24" style="justify-content:center;flex-wrap:wrap">
+        ${pend?`<button class="btn btn-p" data-act="resumeVote">${ic('ballot')} Lanjut vote di ${esc(pend.title)}</button>`:`<a href="#/voting" class="btn btn-p">${ic('ballot')} Gunakan Suara Sekarang</a>`}
+        <a href="#/dompet" class="btn btn-o">Lihat Saldo</a></div></div>${summary}</div></div></section>`;
+  }
+  if(st!=='pending') return `<section class="sec"><div class="wrap"><div class="card empty"><div class="big-ic soft">${ic(st==='cancelled'?'ban':'clock')}</div><h3>Pesanan ${st==='cancelled'?'dibatalkan':'kedaluwarsa'}</h3><p class="sm mt8">${esc(o.id)} tidak bisa dibayar lagi.</p><a href="#/ballot" class="btn btn-p mt16">Buat pesanan baru</a></div></div></section>`;
+  const m = METHODS.some(x=>x[0]===o.method) ? o.method : 'qris';
+  const isVA=m==='bca'||m==='mandiri', isEW=['gopay','ovo','dana'].includes(m);
+  const va=(m==='bca'?'8808':'8900')+String(Math.abs([...o.id].reduce((a,c)=>(a*7+c.charCodeAt(0))%1e12,0))).padStart(12,'0');
+  return `<section class="sec"><div class="wrap">
+    <div class="sec-h"><div><h2>Pembayaran</h2><p>Selesaikan dalam <b class="cd" data-pay="${esc(o.expires_at)}">${payLeft(o.expires_at)}</b></p></div></div>
+    <div class="two"><div class="card pad">
+      <h3 style="font-size:16px;margin-bottom:12px">Metode pembayaran</h3>
+      <div class="paym">${METHODS.map(([k,n,icn])=>`<label><input type="radio" name="pm" value="${k}" ${k===m?'checked':''} data-act="pm" data-o="${esc(o.id)}"> ${ic(icn)} ${n}</label>`).join('')}</div>
+      <div class="mt24" style="text-align:center">
+        ${isVA?`<div class="sm mut">Nomor Virtual Account ${m==='bca'?'BCA':'Mandiri'}</div><div class="va mt8">${va.replace(/(\d{4})/g,'$1 ').trim()}</div><div class="sm mut mt8">Transfer tepat <b>${rp(o.total)}</b></div>`
+        :isEW?`<div class="big-ic soft">${ic('phone')}</div><div class="sm mt8">Buka aplikasi ${METHODS.find(x=>x[0]===m)[1]} dan konfirmasi pembayaran <b>${rp(o.total)}</b>.</div>`
+        :`<div class="qrbox">${fakeQR(o.id)}</div><div class="sm mt8">Scan dengan aplikasi bank / e-wallet apa pun<br><b>${rp(o.total)}</b></div>`}
+      </div>
+      <div class="demo-note mt24">${ic('info')}<span><b>Sandbox:</b> belum terhubung ke payment gateway sungguhan. Tombol di bawah memanggil fungsi server <code>pay_order</code> yang di produksi dipanggil oleh webhook Midtrans/Xendit.</span></div>
+      <button class="btn btn-p w100 mt12" data-act="pay" data-o="${esc(o.id)}" data-m="${m}">${ic('check')} Saya Sudah Bayar (Simulasi)</button>
+      <button class="btn btn-o w100 mt8" data-act="cancelOrder" data-o="${esc(o.id)}">Batalkan pesanan</button>
+    </div>${summary}</div></div></section>`;
+}
+function vLeaderboard(id){
+  const e=ev(id)||D.events[0]; if(!e) return `<section class="sec"><div class="wrap"><div class="card empty">Belum ada event.</div></div></section>`;
+  const rk=sorted(e), tv=totalVotes(e), pod=[rk[1],rk[0],rk[2]].filter(Boolean);
+  return `<section class="sec"><div class="wrap">
+    <div class="sec-h"><div><h2>Klasemen Sementara</h2><p><span class="live-dot"></span>Realtime — berubah otomatis saat ada suara masuk</p></div></div>
+    <div class="tabs">${D.events.map(x=>`<button class="${x.id===e.id?'on':''}" data-act="go" data-h="#/leaderboard/${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div>
+    ${rk.length?`<div class="podium">${pod.map(c=>{ const r=rk.indexOf(c)+1; return `<div class="pod c${r}"><div class="m">${r}</div>${avatar(c.name,c.color,r===1?76:60)}<div style="font-weight:600;margin-top:6px" class="sm">${esc(c.name)}</div><div class="votes">${fmt(c.votes)}</div><div class="xs mut">${tv?(c.votes/tv*100).toFixed(1):0}%</div></div>`;}).join('')}</div>
+    <div class="card">${rk.map((c,i)=>{ const pct=tv?c.votes/tv*100:0; return `<div class="lb-item p${i+1}"><div class="lb-pos">${i+1}</div>${avatar(c.name,c.color,44)}
+      <div class="lb-main"><div class="row between"><b class="sm">${esc(c.name)}</b><b style="color:var(--p)">${fmt(c.votes)}</b></div><div class="bar mt8"><i style="width:${pct}%"></i></div></div></div>`;}).join('')}</div>`
+    :`<div class="card empty">Kandidat belum ditambahkan.</div>`}
+    <div class="row mt16" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><span class="sm mut">Total ${fmt(tv)} suara · ${leftTxt(e.ends_at)}</span><a href="#/event/${esc(e.id)}" class="btn btn-p btn-sm">${ic('ballot')} Vote di event ini</a></div>
+  </div></section>`;
+}
+function vNeedLogin(what){
+  return `<section class="sec"><div class="wrap" style="max-width:480px"><div class="card empty"><div class="big-ic">${ic('lock')}</div><h3>Masuk dulu</h3><p class="sm mt8">Kamu perlu masuk untuk ${what}.</p><button class="btn btn-p mt16" data-act="login">Masuk / Daftar</button></div></div></section>`;
+}
+async function vWallet(){
+  if(!D.user) return vNeedLogin('melihat saldo suara');
+  await loadProfile(); refreshHeader();
+  const [o, v] = await Promise.all([
+    sb.from('orders').select('*, order_items(*)').eq('user_id', D.user.id).order('created_at',{ascending:false}).limit(50),
+    sb.from('votes').select('*').eq('user_id', D.user.id).order('created_at',{ascending:false}).limit(50),
+  ]);
+  const orders=must(o), votes=must(v), paid=orders.filter(x=>x.status==='paid');
+  const candName = id => { for(const e of D.events){ const c=e.candidates.find(x=>x.id===id); if(c) return [e.title,c.name]; } return ['-','-']; };
+  return `<section class="sec"><div class="wrap"><div class="sec-h"><h2>Suara Saya</h2></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="walletcard"><div class="sm" style="opacity:.8">Saldo suara</div><div class="big">${fmt(wallet())}</div><div class="sm mt8" style="opacity:.85">${esc(D.profile?.full_name||'')}</div>
+        <div class="row mt16"><a href="#/voting" class="btn btn-a btn-sm">Gunakan</a><a href="#/ballot" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff">Top up</a></div></div>
+      <div class="kpi"><span>Total suara dibeli</span><b>${fmt(paid.reduce((a,x)=>a+x.votes,0))}</b><span>dari ${paid.length} pesanan lunas</span></div>
+      <div class="kpi"><span>Total suara dikirim</span><b>${fmt(votes.reduce((a,x)=>a+x.qty,0))}</b><span>${votes.length} kali voting</span></div>
+    </div>
+    <h3 class="mt24" style="font-size:17px">Riwayat Pesanan</h3>
+    <div class="card mt12 tblwrap">${orders.length?`<table class="tbl"><thead><tr><th>Invoice</th><th>Waktu</th><th>Item</th><th>Total</th><th>Suara</th><th>Kode Ballot</th><th>Status</th></tr></thead><tbody>
+      ${orders.map(x=>`<tr><td><a href="#/bayar/${esc(x.id)}" style="font-weight:700;color:var(--p)">${esc(x.id)}</a></td><td class="xs">${tdate(x.created_at)}</td><td class="sm">${x.order_items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td><td>${rp(x.total)}</td><td><b>${fmt(x.votes)}</b></td><td>${x.code?`<span class="code">${esc(x.code)}</span>`:'-'}</td><td>${stBadge(x)}</td></tr>`).join('')}
+    </tbody></table>`:`<div class="empty sm">Belum ada pesanan.</div>`}</div>
+    <h3 class="mt24" style="font-size:17px">Riwayat Voting</h3>
+    <div class="card mt12 tblwrap">${votes.length?`<table class="tbl"><thead><tr><th>Waktu</th><th>Event</th><th>Kandidat</th><th>Suara</th></tr></thead><tbody>
+      ${votes.map(x=>{ const [et,cn]=candName(x.candidate_id); return `<tr><td class="xs">${tdate(x.created_at)}</td><td class="sm">${esc(et)}</td><td class="sm"><b>${esc(cn)}</b></td><td><b style="color:var(--p)">${fmt(x.qty)}</b></td></tr>`;}).join('')}
+    </tbody></table>`:`<div class="empty sm">Belum ada suara yang dikirim.</div>`}</div>
+  </div></section>`;
+}
+function vTukar(){
+  return `<section class="sec"><div class="wrap" style="max-width:560px"><div class="card pad" style="text-align:center">
+    <div class="big-ic">${ic('ticket')}</div><h2 class="mt16">Tukar Kode Ballot</h2>
+    <p class="sm mut mt8">Kode ballot tercetak di label produk AJAK MAIN, struk pembelian offline, atau didapat dari event komunitas. Satu kode hanya bisa ditukar satu kali.</p>
+    <form id="redeemForm" class="mt16"><input class="inp" name="code" placeholder="AJM-XXXX-XXXX" required maxlength="20" style="text-align:center;font-weight:800;letter-spacing:2px;text-transform:uppercase">
+      <button class="btn btn-p w100 mt12" type="submit">Tukarkan</button></form>
+    <div id="redeemMsg" class="mt12 sm"></div>
+    <div class="demo-note mt16" style="text-align:left">${ic('info')}<span>Coba kode demo: <span class="code">AJM-DEMO-2026</span> (+15 suara, sekali pakai)</span></div>
+  </div></div></section>`;
+}
+function vCara(){
+  return `<section class="sec"><div class="wrap">
+    <div class="sec-h"><div><h2>Cara Mendapatkan & Menggunakan Suara</h2><p>Tiga cara mendapatkan suara di AJAK MAIN</p></div></div>
+    <div class="how">
+      <div class="card"><div class="ic">${ic('ballot')}</div><h3 class="mt8">Beli Ballot</h3><p class="sm mut mt8">Pilih paket atau jumlah custom (${rp(VOTE_PRICE)}/suara). Paket besar lebih hemat.</p><a href="#/ballot" class="btn btn-g btn-sm mt12">Beli ballot</a></div>
+      <div class="card"><div class="ic">${ic('bag')}</div><h3 class="mt8">Belanja Produk</h3><p class="sm mut mt8">Paket data, merchandise, dan kebutuhan kampus memberi bonus suara setelah pembayaran lunas.</p><a href="#/katalog" class="btn btn-g btn-sm mt12">Ke marketplace</a></div>
+      <div class="card"><div class="ic">${ic('ticket')}</div><h3 class="mt8">Tukar Kode</h3><p class="sm mut mt8">Masukkan kode ballot dari label produk atau struk pembelian offline.</p><a href="#/tukar" class="btn btn-g btn-sm mt12">Tukar kode</a></div>
+      <div class="card"><div class="ic">${ic('trophy')}</div><h3 class="mt8">Kirim Suara</h3><p class="sm mut mt8">Buka event, pilih kandidat, tentukan jumlah suara. Saldo bisa dibagi ke beberapa kandidat.</p><a href="#/voting" class="btn btn-g btn-sm mt12">Mulai voting</a></div>
+    </div>
+    <div class="card pad mt24"><h3 style="font-size:16px">Aturan</h3><ul class="sm mut mt8" style="padding-left:18px;line-height:1.9">
+      <li>Suara masuk ke saldo hanya setelah pembayaran berstatus <b>Lunas</b>.</li>
+      <li>Batas waktu pembayaran 15 menit; lewat dari itu pesanan kedaluwarsa.</li>
+      <li>Suara yang sudah dikirim tidak dapat ditarik atau dipindahkan.</li>
+      <li>Saldo suara tidak dapat diuangkan dan berlaku untuk semua event aktif.</li>
+      <li>Voting otomatis ditutup saat hitung mundur event habis (divalidasi di server).</li></ul></div>
+  </div></section>`;
+}
+
+/* ---------- admin ---------- */
+let ADM = null;
+async function vAdmin(){
+  if(!D.user) return vNeedLogin('membuka panel admin (gunakan akun admin)');
+  if(!isAdmin()) return `<section class="sec"><div class="wrap" style="max-width:480px"><div class="card empty"><div class="big-ic soft">${ic('lock')}</div><h3>Khusus admin</h3><p class="sm mt8">Akunmu berperan <b>${esc(D.profile?.role||'user')}</b>. Masuk dengan akun admin untuk membuka halaman ini.</p><button class="btn btn-o mt16" data-act="logout">Ganti akun</button></div></div></section>`;
+  const [stats, o, c, u] = await Promise.all([
+    rpc('admin_stats'),
+    sb.from('orders').select('*, order_items(*), profiles(full_name,email)').order('created_at',{ascending:false}).limit(100),
+    sb.from('ballot_codes').select('*').order('created_at',{ascending:false}).limit(100),
+    sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(200),
+  ]);
+  ADM = {stats, orders:must(o), codes:must(c), users:must(u)};
+  const S=stats;
+  return `<section class="sec"><div class="wrap">
+    <div class="sec-h"><div><h2>Panel Admin</h2><p>Login sebagai ${esc(D.profile.full_name)} · data langsung dari database</p></div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn btn-o btn-sm" data-act="refresh">${ic('refresh')} Muat ulang</button><button class="btn btn-o btn-sm" data-act="exportCsv">${ic('download')} Export CSV</button></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+      <div class="kpi"><span>Pendapatan (lunas)</span><b>${rp(S.revenue)}</b></div>
+      <div class="kpi"><span>Dari produk</span><b>${rp(S.revenue_products)}</b></div>
+      <div class="kpi"><span>Dari ballot</span><b>${rp(S.revenue_ballots)}</b></div>
+      <div class="kpi"><span>Pesanan lunas / total</span><b>${fmt(S.orders_paid)} / ${fmt(S.orders_total)}</b></div>
+      <div class="kpi"><span>Suara dikirim user</span><b>${fmt(S.votes_cast)}</b></div>
+      <div class="kpi"><span>Pengguna terdaftar</span><b>${fmt(S.users)}</b></div>
+    </div>
+    <div class="two mt24"><div>
+      <h3 style="font-size:17px">Transaksi</h3>
+      <div class="card mt12 tblwrap">${ADM.orders.length?`<table class="tbl"><thead><tr><th>Invoice</th><th>Pembeli</th><th>Total</th><th>Suara</th><th>Status</th><th></th></tr></thead><tbody>
+        ${ADM.orders.map(x=>`<tr><td class="sm"><b>${esc(x.id)}</b><div class="xs mut">${tdate(x.created_at)}</div></td><td class="sm">${esc(x.profiles?.full_name||'-')}<div class="xs mut">${esc(x.profiles?.email||'')}</div></td><td class="sm">${rp(x.total)}</td><td><b>${fmt(x.votes)}</b></td><td>${stBadge(x)}</td><td>${x.status==='pending'?`<button class="btn btn-g btn-sm" data-act="adminPay" data-o="${esc(x.id)}">Tandai lunas</button>`:''}</td></tr>`).join('')}
+      </tbody></table>`:`<div class="empty sm">Belum ada transaksi.</div>`}</div>
+
+      <h3 class="mt24" style="font-size:17px">Event & Kandidat</h3>
+      ${D.events.map(e=>`<div class="card mt12"><div class="pad"><div class="row between" style="flex-wrap:wrap"><b>${esc(e.title)}</b><span class="xs mut">${fmt(totalVotes(e))} suara · ${leftTxt(e.ends_at)}</span></div>
+        ${sorted(e).map((c,i)=>`<div class="row between sm mt8"><span>${i+1}. ${esc(c.name)}</span><span class="row"><b>${fmt(c.votes)}</b><button class="xs" style="color:var(--bad)" data-act="rmCand" data-c="${esc(c.id)}" title="Hapus kandidat" aria-label="Hapus kandidat">${ic('x')}</button></span></div>`).join('')}
+        <div class="row mt12" style="flex-wrap:wrap"><button class="btn btn-o btn-sm" data-act="extend" data-e="${esc(e.id)}">+7 hari</button><button class="btn btn-o btn-sm" data-act="closeEv" data-e="${esc(e.id)}">Tutup voting</button><button class="btn btn-o btn-sm" data-act="resetVotes" data-e="${esc(e.id)}">Reset suara</button><button class="btn btn-o btn-sm" data-act="rmEv" data-e="${esc(e.id)}" style="color:var(--bad)">Hapus event</button></div></div></div>`).join('')}
+
+      <h3 class="mt24" style="font-size:17px">Produk → Bonus Suara</h3>
+      <div class="card mt12 tblwrap"><table class="tbl"><thead><tr><th>Produk</th><th>Harga (Rp)</th><th>Bonus suara</th><th>Aktif</th><th></th></tr></thead><tbody>
+        ${D.products.map(p=>`<tr><td class="sm">${esc(p.name)}</td><td><input class="mini" type="number" min="0" id="pp-${esc(p.id)}" value="${p.price}"></td><td><input class="mini" type="number" min="0" id="pv-${esc(p.id)}" value="${p.votes}"></td><td><input type="checkbox" id="pa-${esc(p.id)}" ${p.active?'checked':''}></td><td><button class="btn btn-g btn-sm" data-act="saveProd" data-p="${esc(p.id)}">Simpan</button></td></tr>`).join('')}
+      </tbody></table></div>
+
+      <h3 class="mt24" style="font-size:17px">Pengguna</h3>
+      <div class="card mt12 tblwrap"><table class="tbl"><thead><tr><th>Nama</th><th>Email</th><th>Saldo</th><th>Role</th><th></th></tr></thead><tbody>
+        ${ADM.users.map(x=>`<tr><td class="sm">${esc(x.full_name)}<div class="xs mut">${esc(x.campus)}</div></td><td class="sm">${esc(x.email)}</td><td><b>${fmt(x.wallet)}</b></td><td><span class="role ${x.role==='admin'?'admin':''}">${esc(x.role)}</span></td><td>${x.id!==D.user.id?`<button class="btn btn-o btn-sm" data-act="setRole" data-u="${esc(x.id)}" data-r="${x.role==='admin'?'user':'admin'}">${x.role==='admin'?'Jadikan user':'Jadikan admin'}</button>`:''}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div>
+      <div class="card pad"><h3 style="font-size:16px">Tambah Event</h3>
+        <form id="evForm" class="mt12">
+          <label class="field"><span>Judul</span><input class="inp" name="title" required maxlength="60"></label>
+          <label class="field"><span>Penyelenggara</span><input class="inp" name="org" required maxlength="60"></label>
+          <label class="field"><span>Deskripsi</span><textarea class="inp" name="description" rows="2" maxlength="240"></textarea></label>
+          <div class="row"><label class="field" style="flex:1"><span>Durasi (hari)</span><input class="inp" type="number" name="days" min="1" value="7"></label></div>
+          <button class="btn btn-p w100">Simpan Event</button></form></div>
+      <div class="card pad mt16"><h3 style="font-size:16px">Tambah Kandidat</h3>
+        <form id="candForm" class="mt12">
+          <label class="field"><span>Event</span><select class="inp" name="event_id">${D.events.map(e=>`<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('')}</select></label>
+          <label class="field"><span>Nama kandidat</span><input class="inp" name="name" required maxlength="60"></label>
+          <label class="field"><span>Keterangan singkat</span><input class="inp" name="bio" maxlength="100"></label>
+          <label class="field"><span>Warna</span><input class="inp" type="color" name="color" value="#E4002B" style="height:44px;padding:4px"></label>
+          <button class="btn btn-p w100">Simpan Kandidat</button></form></div>
+      <div class="card pad mt16"><h3 style="font-size:16px">Generate Kode Ballot</h3>
+        <p class="xs mut mt8">Untuk dicetak di label produk / struk penjualan offline. Kode aktif: ${fmt(S.codes_active)}</p>
+        <form id="codeForm" class="mt12"><div class="row"><label class="field" style="flex:1"><span>Jumlah kode</span><input class="inp" type="number" name="n" min="1" max="100" value="5"></label><label class="field" style="flex:1"><span>Suara / kode</span><input class="inp" type="number" name="v" min="1" value="10"></label></div>
+          <label class="field"><span>Sumber / keterangan</span><input class="inp" name="src" maxlength="60" value="Label produk"></label>
+          <button class="btn btn-p w100">Generate</button></form>
+        <div class="mt12" style="max-height:300px;overflow:auto">${ADM.codes.map(k=>`<div class="row between xs mt8"><span class="code">${esc(k.code)}</span><span>${k.votes} suara · ${k.used_at?'<span class="st exp">terpakai</span>':'<span class="st paid">aktif</span>'}</span></div>`).join('')}</div>
+      </div>
+    </div></div>
+  </div></section>`;
+}
+function vNotFound(){ return `<section class="sec"><div class="wrap"><div class="card empty"><div class="big-ic soft">${ic('search')}</div><h3>Halaman tidak ditemukan</h3><a href="#/" class="btn btn-p mt16">Ke beranda</a></div></div></section>`; }
+function vError(e){ return `<section class="sec"><div class="wrap" style="max-width:560px"><div class="card empty"><div class="big-ic soft">${ic('alert')}</div><h3>Gagal memuat data</h3><p class="sm mt8">${esc(errMsg(e))}</p><button class="btn btn-p mt16" data-act="refresh">Coba lagi</button></div></div></section>`; }
+function vSetup(){
+  return `<section class="sec"><div class="wrap" style="max-width:640px"><div class="card pad">
+    <h2>Backend belum dikonfigurasi</h2>
+    <p class="sm mut mt8">Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>config.js</code>, lalu jalankan <code>supabase/schema.sql</code> di SQL Editor Supabase. Panduan lengkap ada di <code>README.md</code>.</p>
+    ${window.supabase?'':'<div class="err mt12">Library Supabase gagal dimuat — periksa koneksi internet.</div>'}
+  </div></div></section>`;
+}
+
+/* ---------- router ---------- */
+const route = () => location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
+let rtok = 0;
+async function render(){
+  const my = ++rtok, [r, a] = route();
+  const views = { '':vHome, voting:vVoting, event:()=>vEvent(a), ballot:vBallot, katalog:vKatalog, keranjang:vCart,
+    bayar:()=>vPay(a), leaderboard:()=>vLeaderboard(a), dompet:vWallet, tukar:vTukar, cara:vCara, admin:vAdmin };
+  let html;
+  try{ html = await (views[r] || vNotFound)(); }catch(e){ console.error(e); html = vError(e); }
+  if(my !== rtok) return;
+  app.innerHTML = html;
+  document.querySelectorAll('#links a').forEach(x=>x.classList.toggle('on', x.dataset.r===(r==='event'?'voting':r)));
+  $('#links').classList.remove('open');
+  refreshHeader();
+}
+window.addEventListener('hashchange', ()=>{ render(); window.scrollTo(0,0); });
+
+/* ---------- realtime ---------- */
+let rtTimer = null;
+function onCandidateChange(p){
+  if(p.eventType==='DELETE'){ D.events.forEach(e=>e.candidates=e.candidates.filter(c=>c.id!==p.old.id)); }
+  else { const n=p.new, e=ev(n.event_id); if(!e) return;
+    const i=e.candidates.findIndex(c=>c.id===n.id);
+    if(i>=0) e.candidates[i]=n; else { e.candidates.push(n); e.candidates.sort((a,b)=>a.no.localeCompare(b.no)); } }
+  const [r]=route();
+  if(['','voting','event','leaderboard'].includes(r)){ clearTimeout(rtTimer); rtTimer=setTimeout(render, 300); }
+}
+
+/* ---------- actions ---------- */
+async function busy(btn, fn){
+  if(btn){ btn.disabled=true; btn.dataset.t=btn.innerHTML; btn.innerHTML='⏳ Memproses…'; }
+  try{ await fn(); }catch(e){ toast(errMsg(e)); console.error(e); }
+  finally{ if(btn && btn.isConnected){ btn.disabled=false; btn.innerHTML=btn.dataset.t; } }
+}
+async function newOrder(items){ const id = await rpc('create_order', {p_items: items}); location.hash = '#/bayar/' + id; }
+function addToCart(type, ref, qty=1){ const f=L.cart.find(i=>i.type===type&&i.ref===ref); if(f) f.qty=Math.min(1000,f.qty+qty); else L.cart.push({type,ref,qty}); saveL(); }
+async function reloadAll(){ await loadCatalog(); await loadProfile(); }
+
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-act]'); if(!t) return;
+  const d=t.dataset, act=d.act;
+  const A = {
+    burger:()=>$('#links').classList.toggle('open'),
+    close:closeModal,
+    login:()=>authModal('login'),
+    authTab:()=>authModal(d.t),
+    logout:()=>busy(t, async()=>{ await sb.auth.signOut(); closeModal(); toast('Kamu sudah keluar'); }),
+    go:()=>{ location.hash=d.h; },
+    refresh:()=>busy(t, async()=>{ await reloadAll(); await render(); }),
+    vote:()=>requireLogin(()=>voteModal(d.e,d.c)),
+    vq:()=>{ const i=$('#vq'); i.value=Math.min(+i.max, Math.max(1,(+i.value||1)+(+d.d))); },
+    vqset:()=>{ $('#vq').value=d.n; },
+    doVote:()=>busy(t, async()=>{
+      const qty=Math.floor(+$('#vq').value||0); if(qty<1) throw new Error('Jumlah suara tidak valid');
+      const left = await rpc('cast_vote', {p_candidate:d.c, p_qty:qty});
+      D.profile.wallet = left;
+      const e=ev(d.e), c=e.candidates.find(x=>x.id===d.c);
+      const fresh = must(await sb.from('candidates').select('*').eq('id', d.c).single()); Object.assign(c, fresh);
+      closeModal(); confetti(); toast(`${qty} suara terkirim untuk ${c.name}`); render();
+    }),
+    setPending:()=>{ L.pending={eid:d.e,cid:d.c}; saveL(); closeModal(); },
+    quickBuy:()=>busy(t, async()=>{ L.pending={eid:d.e,cid:d.c}; saveL(); await newOrder([{type:'ballot',ref:d.p,qty:1}]); closeModal(); }),
+    resumeVote:()=>{ const p=L.pending; L.pending=null; saveL(); location.hash='#/event/'+p.eid; setTimeout(()=>voteModal(p.eid,p.cid),400); },
+    addProd:()=>{ addToCart('product',d.p); const p=D.products.find(x=>x.id===d.p); toast(`${p.name} ditambahkan ke keranjang (+${p.votes} suara)`); },
+    addPkg:()=>{ addToCart('ballot',d.p); toast('Paket ballot ditambahkan ke keranjang'); },
+    buyNow:()=>requireLogin(()=>busy(t, ()=>newOrder([{type:'ballot',ref:d.p,qty:1}]))),
+    cq:()=>{ const i=$('#cq'); i.value=Math.min(1000,Math.max(1,(+i.value||1)+(+d.d))); $('#cqTot').textContent=rp(i.value*VOTE_PRICE); },
+    addCustom:()=>{ const n=Math.min(1000,Math.max(1,Math.floor(+$('#cq').value||1))); addToCart('custom','custom',n); toast(`${n} ballot satuan ditambahkan ke keranjang`); },
+    cat:()=>{ katCat=d.c; render(); },
+    cqty:()=>{ const it=L.cart[+d.i]; it.qty=Math.min(1000,Math.max(1,it.qty+(+d.d))); saveL(); render(); },
+    crm:()=>{ L.cart.splice(+d.i,1); saveL(); render(); },
+    checkout:()=>requireLogin(()=>busy(t, async()=>{ cleanCart(); await newOrder(L.cart.map(i=>({type:i.type,ref:i.ref,qty:i.qty}))); L.cart=[]; saveL(); })),
+    pm:()=>busy(null, async()=>{ await rpc('set_order_method',{p_order:d.o,p_method:t.value}); render(); }),
+    pay:()=>busy(t, async()=>{ const name=METHODS.find(x=>x[0]===d.m)?.[1]||'QRIS'; const o=await rpc('pay_order',{p_order:d.o,p_method:name}); await loadProfile(); if(o.status==='paid') confetti(); else toast('Pesanan sudah kedaluwarsa'); render(); }),
+    cancelOrder:()=>busy(t, async()=>{ await rpc('cancel_order',{p_order:d.o}); toast('Pesanan dibatalkan'); location.hash='#/dompet'; }),
+    /* admin */
+    adminPay:()=>busy(t, async()=>{ await rpc('pay_order',{p_order:d.o,p_method:'Konfirmasi admin'}); toast('Pesanan ditandai lunas'); await loadProfile(); render(); }),
+    extend:()=>busy(t, async()=>{ const e=ev(d.e); const base=Math.max(ms(e.ends_at),Date.now()); must(await sb.from('events').update({ends_at:new Date(base+7*DAY).toISOString()}).eq('id',d.e)); await loadCatalog(); render(); }),
+    closeEv:()=>busy(t, async()=>{ must(await sb.from('events').update({ends_at:new Date().toISOString()}).eq('id',d.e)); await loadCatalog(); toast('Voting ditutup'); render(); }),
+    resetVotes:()=>confirmTwice(t,'reset suara event ini', async()=>{ await rpc('admin_reset_votes',{p_event:d.e}); await loadCatalog(); render(); }),
+    rmEv:()=>confirmTwice(t,'hapus event ini', async()=>{ must(await sb.from('events').delete().eq('id',d.e)); await loadCatalog(); render(); }),
+    rmCand:()=>confirmTwice(t,'hapus kandidat', async()=>{ must(await sb.from('candidates').delete().eq('id',d.c)); await loadCatalog(); render(); }),
+    saveProd:()=>busy(t, async()=>{ const id=d.p; must(await sb.from('products').update({price:Math.max(0,+$('#pp-'+id).value||0), votes:Math.max(0,+$('#pv-'+id).value||0), active:$('#pa-'+id).checked}).eq('id',id)); await loadCatalog(); toast('Produk disimpan'); }),
+    setRole:()=>busy(t, async()=>{ await rpc('admin_set_role',{p_user:d.u,p_role:d.r}); toast('Role diperbarui'); render(); }),
+    exportCsv,
+  };
+  if(A[act]){ if(t.tagName==='A' && act!=='setPending' && act!=='close') e.preventDefault(); A[act](); }
+});
+const armed = new WeakMap();
+function confirmTwice(btn, what, fn){
+  if(armed.get(btn) && Date.now()-armed.get(btn)<4000){ armed.delete(btn); return busy(btn, fn); }
+  armed.set(btn, Date.now()); toast(`Klik sekali lagi untuk ${what}`);
+}
+document.addEventListener('input', e=>{
+  if(e.target.id==='cq') $('#cqTot').textContent=rp(Math.max(1,+e.target.value||1)*VOTE_PRICE);
+  if(e.target.id==='vq'){ const i=e.target; if(+i.value>+i.max) i.value=i.max; }
+});
+document.addEventListener('submit', e=>{
+  const f=e.target; e.preventDefault();
+  const fd=Object.fromEntries(new FormData(f)), btn=f.querySelector('button[type=submit],button:not([type])');
+  const msg = (cls, text) => { const m=f.querySelector('#authMsg'); if(m) m.innerHTML=`<div class="${cls}">${esc(text)}</div>`; };
+  if(f.id==='loginForm') busy(btn, async()=>{
+    const {error} = await sb.auth.signInWithPassword({email:fd.email.trim(), password:fd.password});
+    if(error){ msg('err', error.message==='Invalid login credentials'?'Email atau password salah':error.message); return; }
+  });
+  if(f.id==='registerForm') busy(btn, async()=>{
+    const {data, error} = await sb.auth.signUp({email:fd.email.trim(), password:fd.password,
+      options:{data:{full_name:fd.full_name.trim(), contact:(fd.contact||'').trim(), campus:(fd.campus||'').trim()}}});
+    if(error){ msg('err', error.message); return; }
+    if(!data.session) msg('okmsg','Akun dibuat. Cek email untuk verifikasi, lalu masuk.');
+  });
+  if(f.id==='profileForm') busy(btn, async()=>{
+    must(await sb.from('profiles').update({full_name:fd.full_name.trim(), contact:fd.contact.trim(), campus:fd.campus.trim()}).eq('id',D.user.id));
+    await loadProfile(); refreshHeader(); closeModal(); toast('Profil disimpan');
+  });
+  if(f.id==='redeemForm') requireLogin(()=>busy(btn, async()=>{
+    const m=$('#redeemMsg');
+    try{
+      const v = await rpc('redeem_code',{p_code:fd.code});
+      await loadProfile(); refreshHeader(); confetti(); f.reset();
+      m.innerHTML = `<div class="okmsg">Berhasil! +${fmt(v)} suara masuk ke saldomu.</div>` +
+        (L.pending ? `<div class="mt12"><button class="btn btn-p" data-act="resumeVote">${ic('ballot')} Lanjut vote</button></div>` : `<div class="mt12"><a class="btn btn-p" href="#/voting">${ic('ballot')} Gunakan suara</a></div>`);
+    }catch(err){ m.innerHTML=`<div class="err">${esc(errMsg(err))}</div>`; }
+  }));
+  if(f.id==='evForm') busy(btn, async()=>{
+    const id = (fd.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'event') + '-' + Date.now().toString(36).slice(-4);
+    const grads=['linear-gradient(135deg,#3b1e77,#8e44ad)','linear-gradient(135deg,#1e3a8a,#3b82f6)','linear-gradient(135deg,#9d174d,#f472b6)','linear-gradient(135deg,#7c2d12,#f59e0b)'];
+    must(await sb.from('events').insert({id, title:fd.title, org:fd.org, description:fd.description||'', grad:grads[D.events.length%grads.length], ends_at:new Date(Date.now()+Math.max(1,+fd.days||7)*DAY).toISOString()}));
+    await loadCatalog(); toast('Event ditambahkan'); render();
+  });
+  if(f.id==='candForm') busy(btn, async()=>{
+    const e=ev(fd.event_id); if(!e) throw new Error('Pilih event dulu');
+    must(await sb.from('candidates').insert({event_id:fd.event_id, name:fd.name, bio:fd.bio||'', color:fd.color, no:String(e.candidates.length+1).padStart(2,'0')}));
+    await loadCatalog(); toast('Kandidat ditambahkan'); render();
+  });
+  if(f.id==='codeForm') busy(btn, async()=>{
+    const codes = await rpc('admin_generate_codes',{p_n:Math.min(100,Math.max(1,+fd.n||1)), p_votes:Math.max(1,+fd.v||1), p_source:fd.src||'Generate admin'});
+    toast(`${codes.length} kode ballot dibuat`); render();
+  });
+});
+function exportCsv(){
+  if(!ADM) return;
+  const rows=[['event','no','kandidat','suara']];
+  D.events.forEach(e=>sorted(e).forEach(c=>rows.push([e.title,c.no,c.name,c.votes])));
+  rows.push([]); rows.push(['invoice','waktu','pembeli','email','total','suara','status','kode']);
+  ADM.orders.forEach(o=>rows.push([o.id,o.created_at,o.profiles?.full_name||'',o.profiles?.email||'',o.total,o.votes,orderStatus(o),o.code||'']));
+  const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download='rekap-voting-ajakmain.csv'; a.click();
+}
+
+/* ---------- ticker ---------- */
+setInterval(()=>{
+  document.querySelectorAll('[data-cd]').forEach(el=>el.textContent=leftTxt(el.dataset.cd));
+  document.querySelectorAll('[data-cdbox]').forEach(el=>el.innerHTML=cdBoxHtml(el.dataset.cdbox));
+  document.querySelectorAll('[data-pay]').forEach(el=>{ el.textContent=payLeft(el.dataset.pay); if(ms(el.dataset.pay)<Date.now()){ el.removeAttribute('data-pay'); render(); } });
+},1000);
+
+/* ---------- boot ---------- */
+(async function boot(){
+  if(!sb){ app.innerHTML = vSetup(); return; }
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    D.user = session?.user || null;
+    await Promise.all([loadCatalog(), loadProfile()]);
+  }catch(e){ console.error(e); app.innerHTML = vError(e); return; }
+  sb.auth.onAuthStateChange((event, session)=>{
+    if(event==='INITIAL_SESSION' || event==='TOKEN_REFRESHED') return;
+    setTimeout(async()=>{
+      D.user = session?.user || null;
+      try{ await loadProfile(); }catch(e){ console.error(e); }
+      refreshHeader();
+      if(event==='SIGNED_IN'){ closeModal(); toast('Halo, '+(D.profile?.full_name||'').split(' ')[0]+'!'); const fn=afterLogin; afterLogin=null; await render(); if(fn) fn(); }
+      if(event==='SIGNED_OUT'){ render(); }
+    }, 0);
+  });
+  sb.channel('candidates-live').on('postgres_changes', {event:'*', schema:'public', table:'candidates'}, onCandidateChange).subscribe();
+  render();
+})();
+}
+</script>
+</body>
+</html>

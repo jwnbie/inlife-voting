@@ -1,0 +1,10 @@
+{
+  "name": "ajakmain-voting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fitur voting AJAK MAIN — suara dari pembelian produk & ballot",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
